@@ -46,6 +46,15 @@
 #define TX_PIN    43 // Pin connected to the RX pin of X10A
 #define PIN_THERM 8  // Pin connected to the thermostat relay (normally open) - Using GPIO0 gives a conflict with U16
 
+#elif defined(ARDUINO_XIAO_ESP32C3)
+// Seeed XIAO ESP32C3. The pads labelled RX/TX (D7/D6 = GPIO20/21) are UART0:
+// the ROM bootloader prints its boot log there, which would go to the heat
+// pump, so the X10A uses D4/D5 instead. Avoid D0, D8, D9 (strapping pins).
+// GPIOs are 3.3 V only: divide the X10A TX line down (e.g. 1k/2k) to RX_PIN.
+#define RX_PIN    6  // D4 - Pin connected to the TX pin of X10A
+#define TX_PIN    7  // D5 - Pin connected to the RX pin of X10A
+#define PIN_THERM 4  // D2 - Pin connected to the thermostat relay (normally open)
+
 #else 
 //Default GPIO PINs for Serial2:
 #define RX_PIN    17 // Pin connected to the TX pin of X10A 
