@@ -74,10 +74,20 @@ std::string makeSensorJson(const LabelDef &label, bool isDiagnostic)
     {
         json += "\"stat_cla\":\"measurement\",";
     }
-    json += "\"val_tpl\":\"{{value_json['";
-    json += label.label;
-    json += "']";
-    json += getConversion(label);
+    // A value that could not be read (register timed out) is left out of the ATTR JSON. Render the
+    // string None for it, which HA's MQTT sensor/binary_sensor turns into "unknown"; a bare missing
+    // key renders as "" instead, which cards show as 0 or blank.
+    const std::string conversion = getConversion(label);
+    const std::string value = std::string("value_json['") + label.label + "']";
+    json += "\"val_tpl\":\"{{";
+    if (conversion.empty())
+    {
+        json += value + "|default('None')";
+    }
+    else
+    {
+        json += value + conversion + " if '" + label.label + "' in value_json else 'None'";
+    }
     json += "}}\",";
     // Values arrive about every 30 s. If none came for 5 min the ESP is gone (it has no LWT-based
     // availability here), so let HA show the entity as unavailable instead of a frozen last value.
